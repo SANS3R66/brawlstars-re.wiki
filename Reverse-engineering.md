@@ -21,7 +21,7 @@ Let's get started. The library itself is called libg.so.
 
 You can take any libg.so and open it through IDA Pro... and see that you will find literally nothing useful there!
 
-It is better to let IDA Pro analyze to the end first. You can see when it has finished by looking at the yellow circle. 
+It is better to let IDA Pro analyze to the end first. You can see when it has finished by looking at the yellow circle. If the circle is green, the analysis is complete.
 
 But still, how to find at least some features? Well, in reverse engineering, functions and other data are found through strings. In Brawl Stars, as in other games, strings are xor-encrypted.
 
