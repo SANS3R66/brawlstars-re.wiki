@@ -72,6 +72,79 @@ Or you can write it in:
 
 and Frida will automatically run the script specified in the path. The file name and extension can be any, but the script itself must follow JavaScript or JavaScript bytecode.
 
-## Making a simple script
+## Making a simple script, bypassing arxan?
 
 Follow [frida JavaScript API](https://frida.re/docs/javascript-api/).
+
+Let's make a simple script on v36.218 that bypasses some defenses.
+
+Let's start with the anti-cheat functions:
+
+```js
+Interceptor.replace(base.add(0x8339F4), new NativeCallback((t) => { // AntiCheat::guard_callback
+}, 'void', ['int']))
+```
+
+Та функция дает результат за счет флагов:
+```cpp
+int *__fastcall AntiCheat::guard_callback(int a1)
+{
+  int *result; // r0
+  int v2; // r1
+
+  result = (a1 - 1);
+  switch ( result )
+  {
+    case 0u:
+      v2 = 1;
+      result = &AntiCheat::sm_bFridaAgentInMemory;
+      goto LABEL_3;
+    case 1u:
+      result = AntiCheat::sm_bFridaAgentInMemory;
+      if ( AntiCheat::sm_bFridaAgentInMemory == 1 )
+        return result;
+      v2 = 2;
+      result = &AntiCheat::sm_bFridaAgentInMemory;
+      goto LABEL_3;
+    case 2u:
+      v2 = 1;
+      result = &AntiCheat::sm_bFridaGadgetInMemory;
+      goto LABEL_3;
+...
+```
+
+Now let's replace AntiCheat::getAntihackFlags. It does almost the same thing.
+
+```js
+Interceptor.replace(base.add(0x6B7CD0), new NativeCallback(() => { // AntiCheat::getAntihackFlags
+    console.log("called AntiCheat::getAntihackFlags, replaced")
+    return 0
+}, 'int', []))
+```
+
+There is no point in replacing the functions AntiCheat::hasHackerTools, AntiCheat::isSessionTampered and the like, since they are not called anywhere. (at least in v36.218)
+
+Now, if we run the game with our script... we'll see that it crashes.
+
+All this is because the anticheat functions are mostly called in GameMain::GameMain, but before the game is initialized, there is another check. It's the fake createGameInstance. We need to replace register r0:
+```assembly
+.text:0033CC04                 BLX             R0
+.text:0033CC08                 B               loc_33C970
+```
+for:
+```assembly
+.text:0033CC80                 MOV             R0, #0x1F0 ; unsigned int
+```
+
+We will use this script for that:
+
+```js
+Interceptor.attach(base.add(0x33CC04), function () {
+    console.log("fake createGameInstance called, replacing to the clean")
+    this.context.r0 = base.add(0x33CC80)
+})
+```
+
+Unfortunately, I don't know how to find either a fake createGameInstance or a real one without debug symbols.
+
+But after replacing it, everything worked!
