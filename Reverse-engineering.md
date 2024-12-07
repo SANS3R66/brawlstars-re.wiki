@@ -75,4 +75,4 @@ to
 ![after](https://github.com/user-attachments/assets/92986348-44d8-4ccd-a077-5aaf5479530b)
 
 
-Unfortunately, this version still has xor encryption, so you'll have to dump it. Well, or you won't have to dump it, because [here's a link](https://www.mediafire.com/file/w1zklekyj0jpcpj/armv36.218.7z/file) to a non-dumped libg.so and a dumped one. They're all version 36.218.
+Unfortunately, this version still has xor encryption, so you'll have to dump it. Well, or you won't have to dump it, because [here's a link](https://mega.nz/file/e3AB3YqQ#Z1y4M-9rlUvA274IZgvKuqeq2k17Zj5EHu5SxqZMQXY) to a non-dumped libg.so and a dumped one. They're all version 36.218.
