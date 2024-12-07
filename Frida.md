@@ -53,7 +53,7 @@ Type this in the config:
 }
 ```
 
-so you can connect to Brawl Stars as you could through Frida Server using frida-tools:
+(the best for debugging) so you can connect to Brawl Stars as you could through Frida Server using frida-tools:
 
 ```bash
 $ frida -U -f re.frida.Gadget -l index.js
