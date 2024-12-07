@@ -85,7 +85,7 @@ Interceptor.replace(base.add(0x8339F4), new NativeCallback((t) => { // AntiCheat
 }, 'void', ['int']))
 ```
 
-Та функция дает результат за счет флагов:
+That function gives the result due to flags:
 ```cpp
 int *__fastcall AntiCheat::guard_callback(int a1)
 {
