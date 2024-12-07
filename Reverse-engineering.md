@@ -23,7 +23,7 @@ You can take any libg.so and open it through IDA Pro... and see that you will fi
 
 It is better to let IDA Pro analyze to the end first. You can see when it has finished by looking at the yellow circle. If the circle is green, the analysis is complete.
 
-But still, how to find at least some features? Well, in reverse engineering, functions and other data are found through strings. In Brawl Stars, as in other games, strings are xor-encrypted.
+But still, how to find at least some functions? Well, in reverse engineering, functions and other data are found through strings. In Brawl Stars, as in other games, strings are xor-encrypted.
 
 > Therefore, it is pointless to analyze a raw library. We will come back to this later.
 
