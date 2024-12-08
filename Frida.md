@@ -72,7 +72,9 @@ Or you can write it in:
 
 and Frida will automatically run the script specified in the path. The file name and extension can be any, but the script itself must follow JavaScript or JavaScript bytecode.
 
-## Making a simple script, bypassing arxan?
+## Making a simple script, (not) bypassing arxan?
+
+> v36.218
 
 Follow [frida JavaScript API](https://frida.re/docs/javascript-api/).
 
