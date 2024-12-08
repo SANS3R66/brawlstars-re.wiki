@@ -87,7 +87,7 @@ It will search all memory for that value.
 
 ![search result](https://github.com/user-attachments/assets/f40b418c-6c87-44e2-9703-48ffbc919105)
 
-This is it! The very first one. Let's get to it.
+This is it! The first one. Let's get to it.
 
 ```cpp
 int sub_52C760()
