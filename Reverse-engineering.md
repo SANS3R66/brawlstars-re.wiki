@@ -76,3 +76,55 @@ to
 
 
 Unfortunately, this version still has xor encryption, so you'll have to dump it. Well, or you won't have to dump it, because [here's a link](https://mega.nz/file/e3AB3YqQ#Z1y4M-9rlUvA274IZgvKuqeq2k17Zj5EHu5SxqZMQXY) to a non-dumped libg.so and a dumped one. They're all version 36.218.
+
+## Finding messages structures
+
+To find the structure of a message, it must first be found in IDA Pro. It's just in memory.
+
+Let's find... for example... message 10116, ResetAccountMessage. In IDA Pro, in the Search tab, click on Search immediate value, click on the Find all occurrences checkbox and enter the message ID.
+
+It will search all memory for that value.
+
+![search result](https://github.com/user-attachments/assets/f40b418c-6c87-44e2-9703-48ffbc919105)
+
+This is it! The very first one. Let's get to it.
+
+```cpp
+int sub_52C760()
+{
+  return 10116;
+}
+```
+
+So, we're in the ::getMessageType method. Let's go over xref:
+
+![message in memory](https://github.com/user-attachments/assets/591a548f-78ef-41d2-89f8-6566c736875f)
+
+We see functions (methods) in memory. They are arranged the same way as other messages, so let's add some comments to orient ourselves:
+
+```assembly
+LOAD:008DA2E4                 DCD sub_7ACD5C          ; ::~PiranhaMessage
+LOAD:008DA2E8                 DCD sub_754E78          ; ::~ResetAccountMessage
+LOAD:008DA2EC                 DCD sub_90264           ; ::encode
+LOAD:008DA2F0                 DCD sub_D206C           ; ::decode
+LOAD:008DA2F4                 DCD sub_712BAC          ; ::getServiceNodeType
+LOAD:008DA2F8                 DCD sub_52C760          ; ::getMessageType
+LOAD:008DA2FC                 DCD sub_6774D8          ; PiranhaMessage::getMessageTypeName
+LOAD:008DA300                 DCD sub_218B54          ; ::destruct
+```
+
+We need exactly ::encode or ::decode, but ::encode has less unnecessary code.
+
+The real difference is that ::encode uses write methods and ::decode uses read methods.
+
+Let's open an encode.
+
+```cpp
+int __fastcall sub_90264(int a1)
+{
+  nullsub_50();                                 // thats PiranhaMessage::encode
+  return sub_25E70C(a1 + 8, *(_DWORD *)(a1 + 80));
+}
+```
+
+And we can see that there is only one function here - sub_25E70C. Let's pretend that we have figured out with the help of cool stuff that it is ByteStream::writeInt. That is, the structure of this message is just writing a number.
