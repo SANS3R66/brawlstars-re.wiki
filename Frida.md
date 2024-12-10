@@ -150,3 +150,10 @@ Interceptor.attach(base.add(0x33CC04), function () {
 Unfortunately, I don't know how to find either a fake createGameInstance or a real one without debug symbols.
 
 But after replacing it, everything worked!
+
+> I looked at https://peterr.dev/re/brawl-stars-offline and there appeared to be a much easier method!
+You just need to replace the createGameMain function with GameMain::getInstance!
+```js
+Interceptor.replace(base.add(0x33BCB8), // g_createGameInstance
+    base.add(0x2897E4)) // GameMain::getInstance
+```
