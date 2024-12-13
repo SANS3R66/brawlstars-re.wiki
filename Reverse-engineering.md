@@ -1,49 +1,37 @@
-## Starting reverse engineering.
+## Начинаем реверс инженеринг.
 
-To start reverse engineering, you need a disassembler tool.
+Чтобы начать реверс инженеринг, тебе нужен дисассемблер.
 
-The most common one in the SCRE community is the IDA Pro.
+Самый распространенный в SCRE это IDA Pro.
 
-It is paid, and at a very high price, but provides a lot of functionality.
+> Где его скачать - зависит уже от тебя.
 
-> Where to get it from is up to you. I won't provide a link to IDA Pro for obvious reasons.
+## че дальше
 
-You can also try Binary Ninja. It is not very different from IDA Pro, but as I know the decompilation is a bit better than IDA Pro.
+### Дальше, я думаю, что ты уже знаком хотя бы с каким либо языком программирования и как они работают.
+### я не профи и вообще сам почти не ебу чо как делат.
 
-> In addition to the average price, a bonus is the VERY high RAM usage.
+Давайте начнем. Библиотека называется libg.so.
 
-## I got the disassembler tool. What should I do next?
+Ты можешь открыть libg.so через IDA Pro, но это будет бессмысленно, так как все строки зашифрованны. А почти весь реверс инженеринг на нем и держится!
 
-### Further, I'm assuming that you're already familiar with (at least) the basics of programming languages and how they are organized.
-### By the way, I'm not an expert, you could even say I'm a beginner.
+## Получаем строкиs.
 
-Let's get started. The library itself is called libg.so.
+Получить строки довольно легко.
 
-You can take any libg.so and open it through IDA Pro... and see that you will find literally nothing useful there!
+Тебе просто надо дампнуть библиотеку; можешь использовать [PADumper](https://github.com/BryanGIG/PADumper). Он (наверное) самый простой.
 
-It is better to let IDA Pro analyze to the end first. You can see when it has finished by looking at the yellow circle. If the circle is green, the analysis is complete.
+Но он требует рут; это так, к слову.
+> Запусти Brawl Stars, открой PADumper, выбери Brawl Stars, и напиши libg.so в поле библиотеки.
+Не забудь поставить галочку на Fix ELF, так как оно (я думаю) нормально так фиксит либку.
 
-But still, how to find at least some functions? Well, in reverse engineering, functions and other data are found through strings. In Brawl Stars, as in other games, strings are xor-encrypted.
+Ну вот и все. Теперь можно анализировать либку и находить "оффсеты".
 
-> Therefore, it is pointless to analyze a raw library. We will come back to this later.
+## Анализируем
 
-## Getting the strings.
+Ну вообще, анализировать сырую либку не так бесполезно. Вот, к примеру Brawl Stars v36.218. В нем есть дебаг символы (DWARF Info).
 
-It's actually relatively easy to get strings
-
-You just need to dump the library itself; you can do this with various tools, but I'll use [PADumper](https://github.com/BryanGIG/PADumper). It's the easiest to use.
-
-But it requires Root. You can use virtual machines or emulators if, for example, you have Root blocked and you can't get it (like me).
-> Run Brawl Stars, open PADumper, select Brawl Stars, then write the name of the libg.so library.
-Don't forget to check Fix ELF, as it (in my small experience) fixes the library well. But IDA Pro will still complain about a strangely compiled file.
-
-And there it is! A library with strings. It can be a bit broken, but it allows you to analyze Brawl Stars.
-
-## Analyzing
-
-Remember what I said about “it's pointless to analyze a raw library”? Well, that's not entirely true. In fact, there is a single case where the library has DWARF Info (debug symbols). Brawl Stars v36.218.
-
-So what do these “debug symbols” provide? Function names. This is the most important thing, which gives more information about what is going on around. But they are a bit broken, and the names are very gaunt. You can use this script (thanks Primo) in IDA Pro (using IDC, Run Command tab)
+Но что же дают эти "дебаг символы"? Названия функций, самая важная штука, которая позволяет ориентироваться в либке. Но названия там немного сломаны. Их можно починить при помощи скрипта от Primo:
 
 ```cpp
 //      This script fixes v36 bs lib's glitched debug symbols.
@@ -66,28 +54,25 @@ static main() {
 }
 ```
 
-and your names will turn from 
+и названия функций
 
 ![before](https://github.com/user-attachments/assets/e929247b-c803-42cd-8c9a-dfc4434374f9)
 
-to
+превратятся в
 
 ![after](https://github.com/user-attachments/assets/92986348-44d8-4ccd-a077-5aaf5479530b)
 
 
-Unfortunately, this version still has xor encryption, so you'll have to dump it. Well, or you won't have to dump it, because [here's a link](https://mega.nz/file/e3AB3YqQ#Z1y4M-9rlUvA274IZgvKuqeq2k17Zj5EHu5SxqZMQXY) to a non-dumped libg.so and a dumped one. They're all version 36.218.
+К сожалению, эта версия все еще имеет xor шифрование строк. Но я оставлю ссылочку на дамп этой библиотеки. (arm32). https://mega.nz/file/e3AB3YqQ#Z1y4M-9rlUvA274IZgvKuqeq2k17Zj5EHu5SxqZMQXY)
+## Находим структуру сообщений
 
-## Finding messages structures
+Чтобы найти структуру сообщений, надо сначало найти ее VFTable (virtual function table) через IDA Pro.
 
-To find the structure of a message, it must first be found in IDA Pro. It's just in memory.
-
-Let's find... for example... message 10116, ResetAccountMessage. In IDA Pro, in the Search tab, click on Search immediate value, click on the Find all occurrences checkbox and enter the message ID.
-
-It will search all memory for that value.
+Давайте найдем... например.. сообщений 10116, ResetAccountMessage. в IDA Pro, в разделе Search, нажми Search immediate value, также должна стоять галочка рядом с Find all occurrences и в поле ввода введи айди сообщения.
 
 ![search result](https://github.com/user-attachments/assets/f40b418c-6c87-44e2-9703-48ffbc919105)
 
-This is it! The first one. Let's get to it.
+Вон оно, самое первое!
 
 ```cpp
 int sub_52C760()
@@ -96,11 +81,11 @@ int sub_52C760()
 }
 ```
 
-So, we're in the ::getMessageType method. Let's go over xref:
+Итак, мы в методе ::getMessageType method. Давайте передем к xref:
 
 ![message in memory](https://github.com/user-attachments/assets/591a548f-78ef-41d2-89f8-6566c736875f)
 
-We see functions (methods) in memory. They are arranged the same way as other messages, so let's add some comments to orient ourselves:
+Мы видим функции (методы) в памяти. Они расположены также, как и в других сообщениях, поэтому давайте добавим немного комментариев:
 
 ```assembly
 LOAD:008DA2E4                 DCD sub_7ACD5C          ; ::~PiranhaMessage
@@ -113,18 +98,17 @@ LOAD:008DA2FC                 DCD sub_6774D8          ; PiranhaMessage::getMessa
 LOAD:008DA300                 DCD sub_218B54          ; ::destruct
 ```
 
-We need exactly ::encode or ::decode, but ::encode has less unnecessary code.
+Нам нужен именно ::encode или ::decode, но лучше всего подойдет ::encode.
+Реальная разница в том, что ::encode использует методы записи, а ::decode использует методы чтения.
 
-The real difference is that ::encode uses write methods and ::decode uses read methods.
-
-Let's open an encode.
+Давайте откроем ::encode.
 
 ```cpp
 int __fastcall sub_90264(int a1)
 {
-  nullsub_50();                                 // thats PiranhaMessage::encode
+  nullsub_50();                                 // это PiranhaMessage::encode
   return sub_25E70C(a1 + 8, *(_DWORD *)(a1 + 80));
 }
 ```
 
-And we can see that there is only one function here - sub_25E70C. Let's pretend that we have figured out with the help of cool stuff that it is ByteStream::writeInt. That is, the structure of this message is just writing a number.
+И мы видим, что для записи используется один метод - sub_25E70C. Давайте представим, что путем крутых реверс штучек, мы выяснили, что это ByteStream::writeInt (и не посмотрели на скрипты других людей!!!!). Ну и вот, структура этого сообщения - записывание числа.
