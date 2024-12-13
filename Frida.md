@@ -1,16 +1,17 @@
-> I'll be using [MT Manager 2](https://mt2.cn/download/). (first hyperlink on the website). But you can use any other tool that can parse .dex files.
+> Я буду использовать [MT Manager 2](https://mt2.cn/download/). (первая гиперссылка на сайте). Но ты можешь использовать любой другой инструмент, который умеет работать с APK.
+> Сначала лучше почитать [про гаджет здесь](https://frida.re/docs/gadget/), а потом переходить к чтению этой странички.
 
-## Injecting Frida Gadget
+## Инжектим Frida Gadget
 
-The first thing is the APK file itself. Download it from somewhere, for example, from https://www.apkmirror.com/.
+Первое, это сам апк. Скачайте его где нибудь, например, с https://www.apkmirror.com/.
 
-Secondly, you need to download Frida Gadget itself.
-You can download it from https://github.com/frida/frida/releases.
+Второе, нужно скачать сам Gadget.
+Его нужно скачивать с https://github.com/frida/frida/releases. Чем новее версия, тем больше поддержка новых версий Android.
 
-We should be interested in 
-frida-gadget-x.x.x.x-android-arm.so.xz and frida-gadget-x.x.x.x-android-arm64.so.xz. Since they are archives, unzip them first.
+Нам именно нужен
+frida-gadget-x.x.x.x-android-arm.so.xz и frida-gadget-x.x.x.x-android-arm64.so.xz. Но сначала их надо разархивировать.
 
-Now, in MT Manager 2, open your APK file. Then open classes.dex, and select Dex+. Now use Search to find the line loadlibrary. Click on the most recent result found. You'll get something like:
+Теперь, в MT Manager 2, открой свой APK файл. Потом открой classes.dex и выбери Dex+. Теперь нажми на Search и впиши в поиск loadlibrary. Нажми на самый последний результат, и оно покажет что-то типо того:
 
 > smali
 ```cpp
@@ -20,9 +21,9 @@ const-string v0, "g"
 invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
 ```
 
-That's great. Now, literally copy this code and paste it in after that. But in general, it is better to read about [gadget](https://frida.re/docs/gadget/) in general first.
+Отлично. Теперь, скопируй этот код и ставь после основного кода.
 
-Replace the "g" with the name of your library (without lib and .so). You should get something like this:
+Замени "g" на название твоей библиотеки (без lib и.so). У тебя должно получится как то так:
 
 > smali
 ```cpp
@@ -32,15 +33,15 @@ const-string v0, "cat"
 invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
 ```
 
-Awesome! Now frida gadget will load after libg.so.
+Класс!!!!!
 
-Now, save your changes and compile. After the end of everything you have done (not now), don't forget to sign the APK file.
+Теперь, сохрани изменения и скомпилируй файл. APK не установится, если его не подписать.
 
-Forgot to say here. Your library should be in one of the libs/ folders, depending on the APK architecture and frida gadget. You can name it whatever you want, but the main thing is that it should have this format: `lib*.so`.
+Еще надо засунуть библиотеку в одну из папок "libs/", взависимости от архитектуры APK. Формат имени должен быть: `lib*.so`.
 
-Now we need to set it up. Next to our library we need to create a file `lib*.config.so`. The name of the config file must match the name of the library.
+Ну и как же без конфига. Надо создать файл `lib*.config.so` рядом с нашей библиотекой, но звездочка должна быть такая же, как и у библиотеки (libcat.so, libcat.config.so)
 
-Type this in the config:
+Введи это в конфиг:
 ```json
 {
   "interaction": {
@@ -52,14 +53,13 @@ Type this in the config:
   }
 }
 ```
-
-(the best for debugging) so you can connect to Brawl Stars as you could through Frida Server using frida-tools:
+и ты сможешь подключаться к устройству, как через frida server, но без рут прав. Через эту команду:
 
 ```bash
 $ frida -U -f re.frida.Gadget -l index.js
 ```
 
-Or you can write it in:
+Или можно вписать:
 
 ```json
 {
@@ -70,24 +70,24 @@ Or you can write it in:
 }
 ```
 
-and Frida will automatically run the script specified in the path. The file name and extension can be any, but the script itself must follow JavaScript or JavaScript bytecode.
+и фрида автоматически будет запускать somescript.js.
 
-## Making a simple script, (not) bypassing arxan?
+## Делаем небольшой скрипт, (не) байпасим архан?
 
 > v36.218
 
-Follow [frida JavaScript API](https://frida.re/docs/javascript-api/).
+Следуй [frida JavaScript API](https://frida.re/docs/javascript-api/).
 
-Let's make a simple script on v36.218 that bypasses some defenses.
+Давайте создадим простой скрипт v36.218 который обходит некоторые защиты.
 
-Let's start with the anti-cheat functions:
+Начнем с античит функций:
 
 ```js
 Interceptor.replace(base.add(0x8339F4), new NativeCallback((t) => { // AntiCheat::guard_callback
 }, 'void', ['int']))
 ```
 
-That function gives the result due to flags:
+Эта функция дает результат с помощью флагов:
 ```cpp
 int *__fastcall AntiCheat::guard_callback(int a1)
 {
@@ -115,7 +115,7 @@ int *__fastcall AntiCheat::guard_callback(int a1)
 ...
 ```
 
-Now let's replace AntiCheat::getAntihackFlags. It does almost the same thing.
+Теперь давайте заменим AntiCheat::getAntihackFlags. Эта фукнция делает почти тоже самое.
 
 ```js
 Interceptor.replace(base.add(0x6B7CD0), new NativeCallback(() => { // AntiCheat::getAntihackFlags
@@ -124,36 +124,20 @@ Interceptor.replace(base.add(0x6B7CD0), new NativeCallback(() => { // AntiCheat:
 }, 'int', []))
 ```
 
-There is no point in replacing the functions AntiCheat::hasHackerTools, AntiCheat::isSessionTampered and the like, since they are not called anywhere. (at least in v36.218)
+Нет смысла заменять AntiCheat::hasHackerTools, AntiCheat::isSessionTampered и тому подобные, потому что они нигде не вызываются. (по крайней мере в v36.218)
 
-Now, if we run the game with our script... we'll see that it crashes.
+Теперь, если мы запустим игру с нашим скриптом... то мы увидим что оно крашится.
 
-All this is because the anticheat functions are mostly called in GameMain::GameMain, but before the game is initialized, there is another check. It's the fake createGameInstance. We need to replace register r0:
-```assembly
-.text:0033CC04                 BLX             R0
-.text:0033CC08                 B               loc_33C970
-```
-for:
-```assembly
-.text:0033CC80                 MOV             R0, #0x1F0 ; unsigned int
-```
+Все это потому, что античит функции вызваны в GameMain::GameMain, но перед этим, есть еще другая проверка. Это фейковый createGameInstance.
 
-We will use this script for that:
+Обойти его не так сложно.
 
-```js
-Interceptor.attach(base.add(0x33CC04), function () {
-    console.log("fake createGameInstance called, replacing to the clean")
-    this.context.r0 = base.add(0x33CC80)
-})
-```
+> спасибо [петру первому](https://peterr.dev/re/brawl-stars-offline)
 
-Unfortunately, I don't know how to find either a fake createGameInstance or a real one without debug symbols.
-
-But after replacing it, everything worked!
-
-> I looked at https://peterr.dev/re/brawl-stars-offline and there appeared to be a much easier method!
-You just need to replace the createGameMain function with GameMain::getInstance!
+Надо просто заменить createGameMain на GameMain::getInstance!
 ```js
 Interceptor.replace(base.add(0x33BCB8), // g_createGameInstance
     base.add(0x2897E4)) // GameMain::getInstance
 ```
+
+Теперь ничего крашить не будет.
