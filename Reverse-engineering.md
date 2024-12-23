@@ -68,7 +68,7 @@ static main() {
 
 Чтобы найти структуру сообщений, надо сначало найти ее VFTable (virtual function table) через IDA Pro.
 
-Давайте найдем... например.. сообщений 10116, ResetAccountMessage. в IDA Pro, в разделе Search, нажми Search immediate value, также должна стоять галочка рядом с Find all occurrences и в поле ввода введи айди сообщения.
+Давайте найдем... например.. сообщение [10116](https://github.com/PeterHackz/documentations/wiki/%233-brawl-stars-messages-ids), ResetAccountMessage. в IDA Pro, в разделе Search, нажми Search immediate value, также должна стоять галочка рядом с Find all occurrences и в поле ввода введи айди сообщения.
 
 ![search result](https://github.com/user-attachments/assets/f40b418c-6c87-44e2-9703-48ffbc919105)
 
