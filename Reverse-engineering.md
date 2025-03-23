@@ -29,26 +29,26 @@
 
 Ну вообще, анализировать сырую либку не так бесполезно. Вот, к примеру Brawl Stars v36.218. В нем есть дебаг символы (DWARF Info).
 
-Но что же дают эти "дебаг символы"? Названия функций, самая важная штука, которая позволяет ориентироваться в либке. Но названия там немного сломаны. Их можно починить при помощи скрипта от Primo:
+Но что же дают эти "дебаг символы"? Названия функций, самая важная штука, которая позволяет ориентироваться в либке. Но названия там немного сломаны. Их можно починить при помощи скрипта от Primo (и немного изменен мною):
 
 ```cpp
-//      This script fixes v36 bs lib's glitched debug symbols.
-//
-
 #include <idc.idc>
 
 static main() {
-  auto ea,x;
-
-  for ( ea=get_next_func(0); ea != BADADDR; ea=get_next_func(ea) ) {
+  auto ea, x, count;
+  count = 0;
+  
+  for (ea = get_next_func(0); ea != BADADDR; ea = get_next_func(ea)) {
     x = get_func_flags(ea);
     auto func_name = GetFunctionName(ea);
-    auto new_name = "_" + func_name;
-    MakeName(ea, new_name);
     
-    
+    if (substr(func_name, 0, 1) == "Z") {
+      auto new_name = "_" + func_name;
+      MakeName(ea, new_name);
+      count = count + 1;
+    }
   }
-  msg("All functions got patched with success!");
+  msg(sprintf("Renamed %d functions successfully!\n", count));
 }
 ```
 
