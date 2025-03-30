@@ -43,7 +43,7 @@ invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
 
 Ну и как же без конфига. Надо создать файл `lib*.config.so` рядом с нашей библиотекой, но звездочка должна быть такая же, как и у библиотеки (libcat.so, libcat.config.so)
 
-Введи это в конфиг:
+Введи это в конфиг (или можешь даже не создавать конфиг; по умолчанию frida будет использовать эти настройки):
 ```json
 {
   "interaction": {
@@ -55,7 +55,7 @@ invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
   }
 }
 ```
-и ты сможешь подключаться к устройству, как через frida server, но без рут прав. Через эту команду:
+и ты сможешь подключаться к устройству, как через frida server, но без рут прав, через эту команду:
 
 ```bash
 $ frida -U -f re.frida.Gadget -l index.js
