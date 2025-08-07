@@ -31,6 +31,8 @@
 
 Но что же дают эти "дебаг символы"? Названия функций, самая важная штука, которая позволяет ориентироваться в либке. Но названия там немного сломаны. Их можно починить при помощи скрипта от Primo (и немного изменен мною):
 
+<img width="499" height="158" alt="File->Script command.." src="https://github.com/user-attachments/assets/fd67a313-ce10-42fe-bd8e-4e787599e4d9" />
+
 ```cpp
 #include <idc.idc>
 
@@ -49,6 +51,28 @@ static main() {
   }
   msg(sprintf("Renamed %d functions successfully!\n", count));
 }
+```
+
+(или, чуть побыстрее вариант на питоне (потому что idc говно)):
+```python
+import idautils
+import idc
+
+def main():
+    count = 0
+    
+    for ea in idautils.Functions():
+        func_name = idc.get_func_name(ea)
+        
+        if func_name and func_name.startswith('Z'):
+            new_name = "_" + func_name
+            idc.set_name(ea, new_name)
+            count += 1
+            
+    print(f"Renamed {count} functions successfully!")
+
+if __name__ == "__main__":
+    main()
 ```
 
 и названия функций
