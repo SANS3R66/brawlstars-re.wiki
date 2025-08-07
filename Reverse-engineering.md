@@ -35,14 +35,13 @@
 #include <idc.idc>
 
 static main() {
-  auto ea, x, count;
+  auto ea, count;
   count = 0;
   
   for (ea = get_next_func(0); ea != BADADDR; ea = get_next_func(ea)) {
-    x = get_func_flags(ea);
     auto func_name = GetFunctionName(ea);
     
-    if (substr(func_name, 0, 1) == "Z") {
+    if (func_name[0] == "Z") {
       auto new_name = "_" + func_name;
       MakeName(ea, new_name);
       count = count + 1;
