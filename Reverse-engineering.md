@@ -87,8 +87,8 @@ int sub_52C760()
 Мы видим функции (методы) в памяти. Они расположены также, как и в других сообщениях, поэтому давайте добавим немного комментариев:
 
 ```assembly
-LOAD:008DA2E4                 DCD sub_7ACD5C          ; ::~PiranhaMessage
-LOAD:008DA2E8                 DCD sub_754E78          ; ::~ResetAccountMessage
+LOAD:008DA2E4                 DCD sub_7ACD5C          ; PiranhaMessage::~PiranhaMessage
+LOAD:008DA2E8                 DCD sub_754E78          ; ::~
 LOAD:008DA2EC                 DCD sub_90264           ; ::encode
 LOAD:008DA2F0                 DCD sub_D206C           ; ::decode
 LOAD:008DA2F4                 DCD sub_712BAC          ; ::getServiceNodeType
